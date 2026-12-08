@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<header class="page-head">
+  <h1>Library dashboard</h1>
+  <a class="btn btn-primary" href="{{ url_for('issues.issue_book') }}">Issue book</a>
+</header>
+<section class="stat-grid" aria-label="Key totals">
+  <article class="stat"><span>Total books</span><strong>{{ stats.total_books }}</strong></article>
+  <article class="stat"><span>Total copies</span><strong>{{ stats.total_copies }}</strong></article>
+  <article class="stat"><span>Copies on loan</span><strong>{{ stats.on_loan }}</strong></article>
+  <article class="stat"><span>Available copies</span><strong>{{ stats.available }}</strong></article>
+  <article class="stat"><span>Active members</span><strong>{{ stats.active_members }}</strong></article>
+  <article class="stat"><span>Active loans</span><strong>{{ stats.active_loans }}</strong></article>
+  <article class="stat stat-pink"><span>Overdue loans</span><strong>{{ stats.overdue }}</strong></article>
+  <article class="stat stat-pink"><span>Unpaid fines</span><strong>{{ "%.2f"|format(stats.unpaid_total) }}</strong></article>
+  <article class="stat"><span>Collected this month</span><strong>{{ "%.2f"|format(stats.collected) }}</strong></article>
+</section>
+<div class="two-col">
+  <section class="card" aria-labelledby="overdue-h">
+    <h2 id="overdue-h">Overdue list</h2>
+    {% if overdue %}
+      <ul class="plain-list">
+        {% for o in overdue %}
+          <li><strong>{{ o.book.title }}</strong> · {{ o.member.full_name }} · due {{ o.due_date.strftime('%d %b %Y') }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No overdue loans. Well done.</p>
+    {% endif %}
+  </section>
+  <section class="card" aria-labelledby="recent-h">
+    <h2 id="recent-h">Recent activity</h2>
+    <ul class="plain-list">
+      {% for r in recent %}
+        <li>{{ r.member.full_name }} borrowed “{{ r.book.title }}” on {{ r.issue_date.strftime('%d %b %Y') }}</li>
+      {% else %}
+        <li class="muted">No activity yet.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

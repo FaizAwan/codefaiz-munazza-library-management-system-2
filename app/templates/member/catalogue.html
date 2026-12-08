@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Catalogue{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Book catalogue</h1></header>
+<form class="toolbar" method="get" role="search">
+  <div class="field">
+    <label for="q">Search</label>
+    <input id="q" name="q" type="search" value="{{ q }}" placeholder="Title, author, ISBN or category">
+  </div>
+  <button class="btn btn-ghost" type="submit">Search</button>
+</form>
+{% if books %}
+<ul class="card-list">
+  {% for b in books %}
+  <li class="card">
+    <h2 class="h3">{{ b.title }}</h2>
+    <p class="muted">{{ b.author }} · {{ b.category }} · {{ b.publication_year }}</p>
+    {% if b.available_copies > 0 %}<span class="badge badge-blue">{{ b.available_copies }} available</span>
+    {% else %}<span class="badge badge-pink">All on loan</span>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+  <div class="empty"><p>No books match your search.</p></div>
+{% endif %}
+{% endblock %}

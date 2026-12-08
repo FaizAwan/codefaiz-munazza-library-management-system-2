@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Library{% endblock %} · {{ library_name }}</title>
+  <meta name="description" content="{% block description %}Manage books, members, loans and fines.{% endblock %}">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}" media="print">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+{% if current_user %}
+<header class="topbar">
+  <button class="menu-toggle" aria-expanded="false" aria-controls="sidebar" data-menu-toggle>
+    <span class="sr-only">Open menu</span>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+  <span class="brand">{{ library_name }}</span>
+</header>
+<nav id="sidebar" class="sidebar" aria-label="Main">
+  <div class="brand brand-desktop">{{ library_name }}</div>
+  <ul>
+    {% if current_user.role == 'librarian' %}
+      <li><a href="{{ url_for('dashboard.home') }}">Dashboard</a></li>
+      <li><a href="{{ url_for('books.list_books') }}">Books</a></li>
+      <li><a href="{{ url_for('members.list_members') }}">Members</a></li>
+      <li><a href="{{ url_for('issues.list_issues') }}">Loans</a></li>
+      <li><a href="{{ url_for('returns.list_returns') }}">Returns</a></li>
+      <li><a href="{{ url_for('fines.list_fines') }}">Fines</a></li>
+      <li><a href="{{ url_for('reports.report') }}">Reports</a></li>
+    {% else %}
+      <li><a href="{{ url_for('portal.dashboard') }}">My dashboard</a></li>
+      <li><a href="{{ url_for('portal.catalogue') }}">Catalogue</a></li>
+      <li><a href="{{ url_for('portal.loans') }}">My loans</a></li>
+      <li><a href="{{ url_for('portal.fines') }}">My fines</a></li>
+      <li><a href="{{ url_for('portal.profile') }}">My profile</a></li>
+    {% endif %}
+  </ul>
+  <form method="post" action="{{ url_for('auth.logout') }}" class="logout-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-ghost btn-block" type="submit">Sign out</button>
+  </form>
+</nav>
+{% endif %}
+<main id="main" class="{% if current_user %}app-main{% else %}auth-main{% endif %}">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-stack" role="status" aria-live="polite">
+        {% for cat, msg in messages %}
+          <div class="flash flash-{{ cat }}">{{ msg }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block description %}Printable library report for a chosen date range.{% endblock %}
+{% block content %}
+<header class="page-head no-print">
+  <h1>Library report</h1>
+  <button class="btn btn-primary" type="button" data-print>Print report</button>
+</header>
+<form class="toolbar no-print" method="get">
+  <div class="field"><label for="start">From</label><input id="start" name="start" type="date" value="{{ start.isoformat() }}"></div>
+  <div class="field"><label for="end">To</label><input id="end" name="end" type="date" value="{{ end.isoformat() }}"></div>
+  <button class="btn btn-ghost" type="submit">Update</button>
+</form>
+<article class="card report" aria-labelledby="report-title">
+  <header class="report-head">
+    <h2 id="report-title">{{ library_name }}</h2>
+    <p>Report period: {{ start.strftime('%d %b %Y') }} to {{ end.strftime('%d %b %Y') }}</p>
+    <p>Generated: {{ generated.strftime('%d %b %Y %H:%M') }}</p>
+  </header>
+  <section><h3>Book inventory</h3>
+    <table class="data-table"><thead><tr><th scope="col">Title</th><th scope="col">Total</th><th scope="col">Available</th></tr></thead>
+      <tbody>{% for b in books %}<tr><td>{{ b.title }}</td><td>{{ b.total_copies }}</td><td>{{ b.available_copies }}</td></tr>{% endfor %}</tbody></table>
+  </section>
+  <section><h3>Loans issued ({{ issued|length }})</h3>
+    <ul class="plain-list">{% for i in issued %}<li>{{ i.issue_date.strftime('%d %b') }} · {{ i.book.title }} · {{ i.member.full_name }}</li>{% else %}<li>None in this period.</li>{% endfor %}</ul>
+  </section>
+  <section><h3>Returns ({{ returned|length }})</h3>
+    <ul class="plain-list">{% for r in returned %}<li>{{ r.return_date.strftime('%d %b') }} · {{ r.issue.book.title }} · {{ r.days_late }} day(s) late</li>{% else %}<li>None in this period.</li>{% endfor %}</ul>
+  </section>
+  <section><h3>Overdue items ({{ overdue|length }})</h3>
+    <ul class="plain-list">{% for o in overdue %}<li>{{ o.book.title }} · {{ o.member.full_name }} · due {{ o.due_date.strftime('%d %b %Y') }}</li>{% else %}<li>No overdue items.</li>{% endfor %}</ul>
+  </section>
+  <section><h3>Fines summary</h3>
+    <p>Collected in period: {{ "%.2f"|format(fines_collected) }}</p>
+    <p>Outstanding: {{ "%.2f"|format(fines_outstanding) }}</p>
+  </section>
+</article>
+{% endblock %}

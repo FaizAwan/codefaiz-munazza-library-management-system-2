@@ -1,0 +1,11 @@
+@media print {
+  .topbar, .sidebar, .no-print, .btn, .flash-stack, .toolbar { display: none !important; }
+  body, body:has(.sidebar) { display: block; background: #fff; color: #000; }
+  .app-main { padding: 0; max-width: none; }
+  .card, .report, .table-wrap { box-shadow: none; border: 0; background: #fff; color: #000; }
+  .data-table th, .data-table td { border-bottom: 1px solid #999; color: #000; }
+  .data-table th { background: #fff; }
+  a { color: #000; text-decoration: none; }
+  h1, h2, h3 { color: #000; }
+  @page { margin: 16mm; }
+}

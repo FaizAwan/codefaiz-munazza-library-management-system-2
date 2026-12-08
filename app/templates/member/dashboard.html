@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}My dashboard{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Hello, {{ member.full_name }}</h1></header>
+<section class="stat-grid">
+  <article class="stat"><span>Active loans</span><strong>{{ loans|length }}</strong></article>
+  <article class="stat"><span>Next due</span><strong>{{ next_due.strftime('%d %b') if next_due else '—' }}</strong></article>
+  <article class="stat stat-pink"><span>Overdue</span><strong>{{ overdue }}</strong></article>
+  <article class="stat stat-pink"><span>Unpaid fines</span><strong>{{ "%.2f"|format(unpaid) }}</strong></article>
+</section>
+<section class="card">
+  <h2>My current loans</h2>
+  {% if loans %}
+  <ul class="plain-list">
+    {% for l in loans %}
+      <li class="{{ 'is-overdue' if l.due_date < today_val else '' }}">{{ l.book.title }} · due {{ l.due_date.strftime('%d %b %Y') }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">You have no active loans.</p>{% endif %}
+</section>
+{% endblock %}

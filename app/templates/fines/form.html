@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Add a fine{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Add a manual fine</h1></header>
+<form class="card form-card" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% set v = data if data else {} %}
+  <div class="form-grid">
+    <div class="field">
+      <label for="member_id">Member</label>
+      <select id="member_id" name="member_id" required>
+        <option value="">Choose a member</option>
+        {% for m in members %}<option value="{{ m.id }}" {% if v.get('member_id') == m.id|string %}selected{% endif %}>{{ m.full_name }}</option>{% endfor %}
+      </select>
+      {% if errors.member_id %}<p class="field-error">{{ errors.member_id }}</p>{% endif %}
+    </div>
+    <div class="field">
+      <label for="amount">Amount</label>
+      <input id="amount" name="amount" inputmode="decimal" required value="{{ v.get('amount', '') }}">
+      {% if errors.amount %}<p class="field-error">{{ errors.amount }}</p>{% endif %}
+    </div>
+    <div class="field field-wide">
+      <label for="reason">Reason</label>
+      <input id="reason" name="reason" required placeholder="For example, lost book" value="{{ v.get('reason', '') }}">
+      {% if errors.reason %}<p class="field-error">{{ errors.reason }}</p>{% endif %}
+    </div>
+  </div>
+  <div class="form-actions">
+    <a class="btn btn-ghost" href="{{ url_for('fines.list_fines') }}">Cancel</a>
+    <button class="btn btn-primary" type="submit">Add fine</button>
+  </div>
+</form>
+{% endblock %}

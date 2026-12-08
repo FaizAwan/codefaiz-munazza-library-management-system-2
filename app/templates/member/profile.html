@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<header class="page-head"><h1>My profile</h1></header>
+<form class="card form-card" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="form-grid">
+    <div class="field"><label>Full name</label><input value="{{ member.full_name }}" disabled></div>
+    <div class="field"><label>Email</label><input value="{{ member.email }}" disabled></div>
+    <div class="field">
+      <label for="phone">Phone</label>
+      <input id="phone" name="phone" value="{{ member.phone }}">
+      {% if errors.phone %}<p class="field-error">{{ errors.phone }}</p>{% endif %}
+    </div>
+    <div class="field field-wide">
+      <label for="address">Address</label>
+      <input id="address" name="address" value="{{ member.address }}">
+    </div>
+  </div>
+  <p class="hint">Name and email can only be changed by the librarian.</p>
+  <div class="form-actions"><button class="btn btn-primary" type="submit">Save details</button></div>
+</form>
+{% endblock %}

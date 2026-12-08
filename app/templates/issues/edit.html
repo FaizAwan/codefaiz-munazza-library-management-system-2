@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Change due date{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Change due date</h1></header>
+<form class="card form-card" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <p><strong>{{ issue.book.title }}</strong> · {{ issue.member.full_name }}</p>
+  <div class="form-grid">
+    <div class="field">
+      <label for="due_date">New due date</label>
+      <input id="due_date" name="due_date" type="date" required value="{{ issue.due_date.isoformat() }}">
+      {% if errors.due_date %}<p class="field-error">{{ errors.due_date }}</p>{% endif %}
+    </div>
+    <div class="field">
+      <label for="reason">Reason</label>
+      <input id="reason" name="reason" required placeholder="For example, member on holiday">
+      {% if errors.reason %}<p class="field-error">{{ errors.reason }}</p>{% endif %}
+    </div>
+  </div>
+  <div class="form-actions">
+    <a class="btn btn-ghost" href="{{ url_for('issues.list_issues') }}">Cancel</a>
+    <button class="btn btn-primary" type="submit">Save due date</button>
+  </div>
+</form>
+{% endblock %}

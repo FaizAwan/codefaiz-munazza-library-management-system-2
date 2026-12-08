@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}My fines{% endblock %}
+{% block content %}
+<header class="page-head"><h1>My fines</h1></header>
+{% if fines %}
+<div class="table-wrap">
+<table class="data-table">
+  <caption class="sr-only">Your fines</caption>
+  <thead><tr><th scope="col">Reason</th><th scope="col">Amount</th><th scope="col">Status</th></tr></thead>
+  <tbody>
+  {% for f in fines %}
+    <tr>
+      <td data-label="Reason">{{ f.reason }}</td>
+      <td data-label="Amount">{{ "%.2f"|format(f.amount) }}</td>
+      <td data-label="Status">{% if f.status == 'paid' %}<span class="badge">Paid</span>{% else %}<span class="badge badge-pink">Unpaid</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}<div class="empty"><p>You have no fines. Thank you for returning books on time.</p></div>{% endif %}
+{% endblock %}

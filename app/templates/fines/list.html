@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Fines{% endblock %}
+{% block content %}
+<header class="page-head">
+  <h1>Fines</h1>
+  <a class="btn btn-primary" href="{{ url_for('fines.add_fine') }}">Add a fine</a>
+</header>
+<form class="toolbar" method="get" role="search">
+  <div class="field">
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="">All</option>
+      <option value="unpaid" {% if status == 'unpaid' %}selected{% endif %}>Unpaid</option>
+      <option value="paid" {% if status == 'paid' %}selected{% endif %}>Paid</option>
+    </select>
+  </div>
+  <button class="btn btn-ghost" type="submit">Apply</button>
+</form>
+{% if fines %}
+<div class="table-wrap">
+<table class="data-table">
+  <caption class="sr-only">Member fines</caption>
+  <thead><tr><th scope="col">Member</th><th scope="col">Reason</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+  <tbody>
+  {% for f in fines %}
+    <tr>
+      <td data-label="Member">{{ f.member.full_name }}</td>
+      <td data-label="Reason">{{ f.reason }}</td>
+      <td data-label="Amount">{{ "%.2f"|format(f.amount) }}</td>
+      <td data-label="Status">
+        {% if f.status == 'paid' %}<span class="badge">Paid {{ f.paid_date.strftime('%d %b %Y') }}</span>
+        {% else %}<span class="badge badge-pink">Unpaid</span>{% endif %}
+      </td>
+      <td class="row-actions">
+        {% if f.status == 'unpaid' %}
+          <form method="post" action="{{ url_for('fines.pay_fine', fine_id=f.id) }}" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-small btn-primary" type="submit">Pay fine</button>
+          </form>
+          {% if not f.return_id %}
+          <form method="post" action="{{ url_for('fines.delete_fine', fine_id=f.id) }}" class="inline" data-confirm="Delete this fine?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-small btn-danger" type="submit">Delete</button>
+          </form>
+          {% endif %}
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+  <div class="empty"><p>No fines recorded.</p></div>
+{% endif %}
+{% endblock %}

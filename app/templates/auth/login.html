@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<section class="auth-card" aria-labelledby="login-heading">
+  <h1 id="login-heading">Sign in to your library</h1>
+  <p class="muted">Use your email or username and password.</p>
+  {% if errors.form %}<div class="flash flash-error" role="alert">{{ errors.form }}</div>{% endif %}
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="identifier">Email or username</label>
+      <input id="identifier" name="identifier" value="{{ identifier }}" autocomplete="username"
+             required aria-describedby="{% if errors.identifier %}identifier-error{% endif %}">
+      {% if errors.identifier %}<p class="field-error" id="identifier-error">{{ errors.identifier }}</p>{% endif %}
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      {% if errors.password %}<p class="field-error">{{ errors.password }}</p>{% endif %}
+    </div>
+    <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Books{% endblock %}
+{% block content %}
+<header class="page-head">
+  <h1>Book catalogue</h1>
+  <a class="btn btn-primary" href="{{ url_for('books.add_book') }}">Add a book</a>
+</header>
+<form class="toolbar" method="get" role="search">
+  <div class="field">
+    <label for="q">Search</label>
+    <input id="q" name="q" type="search" value="{{ q }}" placeholder="Title, author, ISBN or category">
+  </div>
+  <div class="field">
+    <label for="category">Category</label>
+    <select id="category" name="category">
+      <option value="">All categories</option>
+      {% for c in categories %}<option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="availability">Availability</label>
+    <select id="availability" name="availability">
+      <option value="">Any</option>
+      <option value="available" {% if availability == 'available' %}selected{% endif %}>Available</option>
+      <option value="out" {% if availability == 'out' %}selected{% endif %}>All on loan</option>
+    </select>
+  </div>
+  <button class="btn btn-ghost" type="submit">Apply</button>
+</form>
+{% if books %}
+<div class="table-wrap">
+<table class="data-table">
+  <caption class="sr-only">Books in the catalogue</caption>
+  <thead><tr><th scope="col">Title</th><th scope="col">Author</th><th scope="col">ISBN</th><th scope="col">Category</th><th scope="col">Available</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+  <tbody>
+  {% for b in books %}
+    <tr>
+      <td data-label="Title">{{ b.title }}</td>
+      <td data-label="Author">{{ b.author }}</td>
+      <td data-label="ISBN">{{ b.isbn }}</td>
+      <td data-label="Category">{{ b.category }}</td>
+      <td data-label="Available">
+        {% if b.available_copies > 0 %}<span class="badge badge-blue">{{ b.available_copies }} of {{ b.total_copies }}</span>
+        {% else %}<span class="badge badge-pink">Out</span>{% endif %}
+      </td>
+      <td class="row-actions">
+        <a class="btn btn-small" href="{{ url_for('books.edit_book', book_id=b.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('books.delete_book', book_id=b.id) }}" class="inline" data-confirm="Delete “{{ b.title }}”? This cannot be undone.">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-small btn-danger" type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+  <div class="empty"><p>No books match your search. Try different terms or add a new book.</p></div>
+{% endif %}
+{% endblock %}

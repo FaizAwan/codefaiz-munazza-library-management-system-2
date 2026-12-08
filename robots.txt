@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /pages/
+Disallow: /js/
+Disallow: /css/
+Disallow: /login.html

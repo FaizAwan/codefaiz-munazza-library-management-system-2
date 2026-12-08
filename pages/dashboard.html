@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · Riverside Library</title>
+  <meta name="description" content="Librarian dashboard with library totals and overdue loans.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="./dashboard.html">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <main id="main"><div id="page">
+    <header class="page-head"><h1>Library dashboard</h1><a class="btn btn-primary" href="loans.html?mode=issue">Issue book</a></header>
+    <section class="stat-grid" id="stats" aria-label="Key totals"></section>
+    <div class="two-col">
+      <section class="card" aria-labelledby="overdue-h"><h2 id="overdue-h">Overdue list</h2><ul class="plain-list" id="overdue-list"></ul></section>
+      <section class="card" aria-labelledby="recent-h"><h2 id="recent-h">Recent activity</h2><ul class="plain-list" id="recent-list"></ul></section>
+    </div>
+  </div></main>
+  <script src="../js/db.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/pages/dashboard.js"></script>
+</body>
+</html>

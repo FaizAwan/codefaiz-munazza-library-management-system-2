@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Members{% endblock %}
+{% block content %}
+<header class="page-head">
+  <h1>Members</h1>
+  <a class="btn btn-primary" href="{{ url_for('members.add_member') }}">Add a member</a>
+</header>
+<form class="toolbar" method="get" role="search">
+  <div class="field">
+    <label for="q">Search</label>
+    <input id="q" name="q" type="search" value="{{ q }}" placeholder="Name, email or phone">
+  </div>
+  <div class="field">
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="">All</option>
+      <option value="active" {% if status == 'active' %}selected{% endif %}>Active</option>
+      <option value="suspended" {% if status == 'suspended' %}selected{% endif %}>Suspended</option>
+    </select>
+  </div>
+  <button class="btn btn-ghost" type="submit">Apply</button>
+</form>
+{% if members %}
+<div class="table-wrap">
+<table class="data-table">
+  <caption class="sr-only">Library members</caption>
+  <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Phone</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+  <tbody>
+  {% for m in members %}
+    <tr>
+      <td data-label="Name">{{ m.full_name }}</td>
+      <td data-label="Email">{{ m.email }}</td>
+      <td data-label="Phone">{{ m.phone or '—' }}</td>
+      <td data-label="Status">
+        {% if m.status == 'active' %}<span class="badge badge-blue">Active</span>{% else %}<span class="badge badge-pink">Suspended</span>{% endif %}
+      </td>
+      <td class="row-actions">
+        <a class="btn btn-small" href="{{ url_for('members.edit_member', member_id=m.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('members.delete_member', member_id=m.id) }}" class="inline" data-confirm="Delete {{ m.full_name }}?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-small btn-danger" type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+  <div class="empty"><p>No members found. Add your first member to get started.</p></div>
+{% endif %}
+{% endblock %}

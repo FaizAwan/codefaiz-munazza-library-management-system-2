@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<header class="page-head"><h1>{{ title }}</h1></header>
+<form class="card form-card" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% set v = data if data else {} %}
+  <div class="form-grid">
+    <div class="field">
+      <label for="full_name">Full name</label>
+      <input id="full_name" name="full_name" required value="{{ v.get('full_name', member.full_name if member else '') }}">
+      {% if errors.full_name %}<p class="field-error">{{ errors.full_name }}</p>{% endif %}
+    </div>
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" required value="{{ v.get('email', member.email if member else '') }}">
+      {% if errors.email %}<p class="field-error">{{ errors.email }}</p>{% endif %}
+    </div>
+    <div class="field">
+      <label for="phone">Phone</label>
+      <input id="phone" name="phone" value="{{ v.get('phone', member.phone if member else '') }}">
+    </div>
+    <div class="field">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="active" {% if (v.get('status', member.status if member else 'active')) == 'active' %}selected{% endif %}>Active</option>
+        <option value="suspended" {% if (v.get('status', member.status if member else '')) == 'suspended' %}selected{% endif %}>Suspended</option>
+      </select>
+    </div>
+    <div class="field field-wide">
+      <label for="address">Address</label>
+      <input id="address" name="address" value="{{ v.get('address', member.address if member else '') }}">
+    </div>
+    {% if not member %}
+    <div class="field field-wide">
+      <label for="password">Temporary password</label>
+      <input id="password" name="password" type="password" minlength="8" required autocomplete="new-password">
+      <p class="hint">The member uses this with their email or generated username to sign in.</p>
+      {% if errors.password %}<p class="field-error">{{ errors.password }}</p>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+  <div class="form-actions">
+    <a class="btn btn-ghost" href="{{ url_for('members.list_members') }}">Cancel</a>
+    <button class="btn btn-primary" type="submit">Save member</button>
+  </div>
+</form>
+{% endblock %}

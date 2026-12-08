@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}My loans{% endblock %}
+{% block content %}
+<header class="page-head"><h1>My loans</h1></header>
+{% if history %}
+<div class="table-wrap">
+<table class="data-table">
+  <caption class="sr-only">Your loan history</caption>
+  <thead><tr><th scope="col">Book</th><th scope="col">Issued</th><th scope="col">Due</th><th scope="col">Status</th></tr></thead>
+  <tbody>
+  {% for i in history %}
+    <tr>
+      <td data-label="Book">{{ i.book.title }}</td>
+      <td data-label="Issued">{{ i.issue_date.strftime('%d %b %Y') }}</td>
+      <td data-label="Due">{{ i.due_date.strftime('%d %b %Y') }}</td>
+      <td data-label="Status">
+        {% if i.status == 'returned' %}<span class="badge">Returned</span>
+        {% elif i.due_date < today %}<span class="badge badge-pink">Overdue</span>
+        {% else %}<span class="badge badge-blue">Active</span>{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}<div class="empty"><p>You have not borrowed any books yet.</p></div>{% endif %}
+{% endblock %}

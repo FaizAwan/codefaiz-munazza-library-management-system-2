@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Record return{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Record a return</h1></header>
+{% if active %}
+<form class="card form-card" method="post" action="{{ url_for('returns.preview') }}" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="form-grid">
+    <div class="field">
+      <label for="issue_id">Active loan</label>
+      <select id="issue_id" name="issue_id" required>
+        {% for i in active %}
+          <option value="{{ i.id }}">{{ i.book.title }} · {{ i.member.full_name }} · due {{ i.due_date.strftime('%d %b %Y') }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="return_date">Return date</label>
+      <input id="return_date" name="return_date" type="date" required value="{{ today.isoformat() }}">
+    </div>
+  </div>
+  <p class="hint">Next you will see the days late and fine before saving.</p>
+  <div class="form-actions">
+    <a class="btn btn-ghost" href="{{ url_for('returns.list_returns') }}">Cancel</a>
+    <button class="btn btn-primary" type="submit">Check fine</button>
+  </div>
+</form>
+{% else %}
+  <div class="empty"><p>There are no active loans to return.</p></div>
+{% endif %}
+{% endblock %}

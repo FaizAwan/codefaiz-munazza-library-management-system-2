@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<header class="page-head"><h1>{{ title }}</h1></header>
+<form class="card form-card" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% set v = data if data else {} %}
+  <div class="form-grid">
+    <div class="field">
+      <label for="isbn">ISBN</label>
+      <input id="isbn" name="isbn" required value="{{ v.get('isbn', book.isbn if book else '') }}">
+      {% if errors.isbn %}<p class="field-error">{{ errors.isbn }}</p>{% endif %}
+    </div>
+    <div class="field">
+      <label for="title">Title</label>
+      <input id="title" name="title" required value="{{ v.get('title', book.title if book else '') }}">
+      {% if errors.title %}<p class="field-error">{{ errors.title }}</p>{% endif %}
+    </div>
+    <div class="field">
+      <label for="author">Author</label>
+      <input id="author" name="author" required value="{{ v.get('author', book.author if book else '') }}">
+      {% if errors.author %}<p class="field-error">{{ errors.author }}</p>{% endif %}
+    </div>
+    <div class="field">
+      <label for="publisher">Publisher</label>
+      <input id="publisher" name="publisher" value="{{ v.get('publisher', book.publisher if book else '') }}">
+    </div>
+    <div class="field">
+      <label for="category">Category</label>
+      <select id="category" name="category" required>
+        {% for c in categories %}
+          <option value="{{ c }}" {% if c == (v.get('category', book.category if book else '')) %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+      {% if errors.category %}<p class="field-error">{{ errors.category }}</p>{% endif %}
+    </div>
+    <div class="field">
+      <label for="publication_year">Publication year</label>
+      <input id="publication_year" name="publication_year" type="number" required
+             value="{{ v.get('publication_year', book.publication_year if book else '') }}">
+      {% if errors.publication_year %}<p class="field-error">{{ errors.publication_year }}</p>{% endif %}
+    </div>
+    <div class="field">
+      <label for="total_copies">Total copies</label>
+      <input id="total_copies" name="total_copies" type="number" min="1" required
+             value="{{ v.get('total_copies', book.total_copies if book else 1) }}">
+      {% if errors.total_copies %}<p class="field-error">{{ errors.total_copies }}</p>{% endif %}
+    </div>
+    <div class="field">
+      <label for="shelf_location">Shelf location</label>
+      <input id="shelf_location" name="shelf_location" value="{{ v.get('shelf_location', book.shelf_location if book else '') }}">
+    </div>
+  </div>
+  <div class="form-actions">
+    <a class="btn btn-ghost" href="{{ url_for('books.list_books') }}">Cancel</a>
+    <button class="btn btn-primary" type="submit">Save book</button>
+  </div>
+</form>
+{% endblock %}

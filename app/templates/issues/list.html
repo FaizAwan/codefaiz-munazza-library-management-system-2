@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Loans{% endblock %}
+{% block content %}
+<header class="page-head">
+  <h1>Loans</h1>
+  <a class="btn btn-primary" href="{{ url_for('issues.issue_book') }}">Issue book</a>
+</header>
+<form class="toolbar" method="get" role="search">
+  <div class="field">
+    <label for="q">Search</label>
+    <input id="q" name="q" type="search" value="{{ q }}" placeholder="Member or book title">
+  </div>
+  <div class="field">
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="">All</option>
+      <option value="issued" {% if status == 'issued' %}selected{% endif %}>Active</option>
+      <option value="overdue" {% if status == 'overdue' %}selected{% endif %}>Overdue</option>
+      <option value="returned" {% if status == 'returned' %}selected{% endif %}>Returned</option>
+    </select>
+  </div>
+  <button class="btn btn-ghost" type="submit">Apply</button>
+</form>
+{% if issues %}
+<div class="table-wrap">
+<table class="data-table">
+  <caption class="sr-only">Book loans</caption>
+  <thead><tr><th scope="col">Book</th><th scope="col">Member</th><th scope="col">Issued</th><th scope="col">Due</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+  <tbody>
+  {% for i in issues %}
+    <tr>
+      <td data-label="Book">{{ i.book.title }}</td>
+      <td data-label="Member">{{ i.member.full_name }}</td>
+      <td data-label="Issued">{{ i.issue_date.strftime('%d %b %Y') }}</td>
+      <td data-label="Due">{{ i.due_date.strftime('%d %b %Y') }}</td>
+      <td data-label="Status">
+        {% if i.status == 'returned' %}<span class="badge">Returned</span>
+        {% elif i.due_date < today %}<span class="badge badge-pink">Overdue</span>
+        {% else %}<span class="badge badge-blue">Active</span>{% endif %}
+      </td>
+      <td class="row-actions">
+        {% if i.status == 'issued' %}<a class="btn btn-small" href="{{ url_for('issues.edit_issue', issue_id=i.id) }}">Change due date</a>{% endif %}
+        <form method="post" action="{{ url_for('issues.delete_issue', issue_id=i.id) }}" class="inline" data-confirm="Delete this loan record? Use only for mistakes.">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="confirm" value="yes">
+          <button class="btn btn-small btn-danger" type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+  <div class="empty"><p>No loans to show yet.</p></div>
+{% endif %}
+{% endblock %}

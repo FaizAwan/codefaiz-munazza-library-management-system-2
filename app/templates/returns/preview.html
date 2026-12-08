@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Confirm return{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Confirm return</h1></header>
+<section class="card form-card" aria-labelledby="calc-h">
+  <h2 id="calc-h" class="sr-only">Fine calculation</h2>
+  <dl class="detail-list">
+    <dt>Book</dt><dd>{{ issue.book.title }}</dd>
+    <dt>Member</dt><dd>{{ issue.member.full_name }}</dd>
+    <dt>Due date</dt><dd>{{ issue.due_date.strftime('%d %b %Y') }}</dd>
+    <dt>Return date</dt><dd>{{ return_date.strftime('%d %b %Y') }}</dd>
+    <dt>Days late</dt><dd>{{ days_late }}</dd>
+    <dt>Fine to add</dt><dd><strong>{{ "%.2f"|format(amount) }}</strong></dd>
+  </dl>
+  <form class="form-actions" method="post" action="{{ url_for('returns.confirm_return') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="issue_id" value="{{ issue.id }}">
+    <input type="hidden" name="return_date" value="{{ return_date.isoformat() }}">
+    <a class="btn btn-ghost" href="{{ url_for('returns.new_return') }}">Go back</a>
+    <button class="btn btn-primary" type="submit">Save return</button>
+  </form>
+</section>
+{% endblock %}
